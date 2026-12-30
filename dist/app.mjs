@@ -2,7 +2,7 @@ import {catalog,validId,parsePlaylist,makeList,shareUrl,update,time,videoId} fro
 import {icon} from './icons.mjs'
 import {Player,metadata} from './youtube.mjs'
 import {setupInstall} from './install.mjs'
-import {visualizer} from './visual.mjs'
+import {visualizer,microphone,effects,speeds} from './visual.mjs?v=4'
 
 const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)]
 const esc=v=>String(v??'').replace(/[&<>"']/g,s=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[s])
@@ -18,12 +18,40 @@ let active=[...library,...recent,...catalog].find(p=>p.id===store.active)||recen
 let volume=Number.isFinite(store.volume)?Math.max(0,Math.min(store.volume,100)):75,muted=false
 let ids=[],idx=-1,track='',duration=0,position=0,seeking=false,localFiles=[],currentVideo='',localUrl='',toastTimer,visibleRows=0,trackAuthor=''
 let audio=$('#audio'),panel=$('#dialog'),search=$('#search')
-const motion=visualizer($('#artwork'),audio)
+const mic=microphone(updateVisualLabel)
+const motion=visualizer($('#artwork'),audio,mic)
+const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+const effect=$('#effect'),speed=$('#motion')
+let visuals={}
+try{
+ const saved=JSON.parse(localStorage.getItem('youblood.visuals'))
+ if(saved&&typeof saved==='object')visuals=saved
+}catch{}
+for(const name of effects)effect.add(new Option(name,name))
+for(const name of Object.keys(speeds))speed.add(new Option(name,name))
+effect.value=effects.includes(visuals.effect)?visuals.effect:effects[0]
+speed.value=Object.hasOwn(speeds,visuals.speed)?visuals.speed:reduce.matches?'Calm':'Full motion'
+function persistVisuals(){
+ try{localStorage.setItem('youblood.visuals',JSON.stringify(visuals))}catch{}
+}
+function configureVisual(){
+ $('#artwork').setAttribute('aria-label',effect.value+' visualizer')
+ if(speed.value==='Still')mic.stop()
+ motion.configure(effect.value,speed.value)
+}
+effect.onchange=()=>{visuals.effect=effect.value;persistVisuals();configureVisual()}
+speed.onchange=()=>{visuals.speed=speed.value;persistVisuals();configureVisual()}
+reduce.addEventListener('change',()=>{
+ if(!visuals.speed){speed.value=reduce.matches?'Calm':'Full motion';configureVisual()}
+})
+configureVisual()
+document.addEventListener('visibilitychange',()=>{if(document.hidden)mic.stop()})
+window.addEventListener('pagehide',mic.stop)
 function toast(msg){clearTimeout(toastTimer);$('#toast').textContent=msg;$('#toast').hidden=false;toastTimer=setTimeout(()=>$('#toast').hidden=true,3300)}
 function save(){try{localStorage.setItem(saveKey,JSON.stringify({library,likes,recent,volume,active:local?null:active.id}))}catch{toast('Storage is unavailable. Changes last for this session.')}}
 const find=id=>[...library,...likes,...recent,...catalog].find(p=>p.id===id)
 const saved=id=>library.some(p=>p.id===id),liked=id=>likes.some(p=>p.id===id)
-const views=[['home','home','Home'],['library','library','Your library'],['favorites','heart','Favorites'],['recent','history','Recently played'],['local','folder','Local files']]
+const views=[['home','home','Home'],['library','library','Your library'],['favorites','heart','Favorites'],['recent','history','Recently played'],['local','folder','Local files'],['visualizer','visual','Visualizer']]
 for(const el of all('[data-symbol]')){
  el.insertAdjacentHTML('afterbegin',icon(el.dataset.symbol))
  if(el.ariaLabel)el.title=el.ariaLabel
@@ -55,7 +83,8 @@ function rows(items,msg){
 }
 function render(){
  sidebar()
- const page=$('#page'),now=view==='now'
+ const page=$('#page'),now=view==='now'||view==='visualizer'
+ document.body.classList.toggle('preview',view==='visualizer')
  $('#stage').hidden=!now&&(!loaded||local)
  document.body.classList.toggle('mini',!now&&loaded&&!local)
  page.hidden=now
@@ -87,17 +116,23 @@ function render(){
 function route(){
  let next=location.hash.slice(1)
  if(!views.some(v=>v[0]===next)&&next!=='now')next='home'
+ if(next==='visualizer'&&visuals.visible===false){visuals.visible=true;persistVisuals()}
+ if(next==='visualizer'&&loaded){
+  next='now'
+  history.replaceState(null,'','#now')
+ }
  if(next==='now'&&!loaded) {
   if(navigator.onLine===false) next='library'
   else {start(active,0,false);return}
  }
  view=next
  document.body.classList.remove('open')
- if(view!=='now'){exitFocus();setVisual(false)}
+ if(view!=='now'&&view!=='visualizer'){exitFocus();setVisual(false)}
  search.value=''
  $('#scroll').scrollTop=0
  render()
- if(view==='now'){showCurrent();if(local&&!visual)setVisual(true)}
+ if(view==='now'){showCurrent();setVisual(visuals.visible!==false)}
+ if(view==='visualizer')setVisual(true)
 }
 function goNow(){if(location.hash!=='#now')location.hash='now';route()}
 window.addEventListener('hashchange',route)
@@ -108,7 +143,7 @@ narrow();window.addEventListener('resize',narrow)
 search.oninput=()=>{
  if(!search.value.trim()){route();return}
  if(looksLikeLink(search.value)){return}
- if(view==='now'){exitFocus();setVisual(false)}
+ if(view==='now'||view==='visualizer'){exitFocus();setVisual(false)}
  view='search';render()
 }
 $('#find').onsubmit=e=>{
@@ -171,6 +206,13 @@ function song(){
  document.title=playing?(track||active.name)+' · YouBlood':'YouBlood'
 }
 function stage(){
+ if(view==='visualizer'){
+  $('#source').innerHTML=icon('visual',18)+' Silent preview'
+  $('#nowTitle').textContent='Visualizer'
+  $('#stageActions').innerHTML=btn('full','full','Full screen')+btn('home','close','Back to home')
+  toggleButtons()
+  return
+ }
  $('#source').innerHTML=local?'On this device':icon('youtube',19)+' YouTube playlist'
  $('#nowTitle').textContent=active.name
  $('#stageActions').innerHTML=(local?btn('files','plus','Add audio files'):btn('like','heart',liked(active.id)?'Remove from favorites':'Favorite playlist','',liked(active.id)?'liked':'')+(saved(active.id)?btn('edit','edit','Rename playlist'):btn('save','plus','Add to library'))+'<a class="ib" aria-label="Open on YouTube" title="Open on YouTube" href="'+shareUrl(active.id)+'" target="_blank" rel="noopener">'+icon('youtube',23)+'</a>')+btn('shuffle','shuffle','Shuffle','','mobileKey')+btn('repeat','repeat','Repeat playlist','','mobileKey')+btn('visual','visual','Visualizer','','mobileKey')+btn('full','full','Full screen','','mobileKey')+btn('home','close','Back to home')
@@ -187,6 +229,8 @@ function report(msg=''){
 function setState(on){
  if(on&&!playing&&!local){recent=update(recent,active,40);save()}
  playing=on
+ if(!on)mic.stop()
+ updateVisualLabel()
  $('#play').innerHTML=icon(on?'pause':'play')
  $('#play').ariaLabel=$('#play').title=on?'Pause':'Play'
  if(on)report()
@@ -203,6 +247,7 @@ const yt=new Player($('#embed'),{
  error(msg){setState(false);report(msg)}
 })
 function reset(){
+ mic.stop()
  yt.close();audio.pause();audio.removeAttribute('src');audio.load()
  if(localUrl){URL.revokeObjectURL(localUrl);localUrl=''}
  ids=[];track=trackAuthor=currentVideo='';idx=-1;duration=position=0;loaded=true
@@ -362,7 +407,6 @@ function openLocal(index){
  goNow();queue();localAt(ids.indexOf(index))
 }
 function localAt(i){
- if(!visual&&view==='now') setVisual(true)
  idx=i
  if(localUrl)URL.revokeObjectURL(localUrl)
  const file=localFiles[ids[idx]]
@@ -375,11 +419,35 @@ audio.onplaying=()=>{if(local)setState(true)}
 audio.onpause=()=>{if(local)setState(false)}
 audio.onended=()=>{if(local)skip(1)}
 audio.ontimeupdate=()=>{if(local){position=audio.currentTime;duration=audio.duration||0;progress()}}
+function updateVisualLabel(){
+ const label=$('#visualLabel'),listening=mic.status!=='off'
+ label.disabled=local||!loaded
+ label.classList.toggle('live',listening)
+ const text=mic.status==='on'?'Mic on':listening?'Cancel':!loaded?'Preview':local?'Audio':'Playback'
+ label.innerHTML=text+(listening?icon('close',15):!label.disabled?icon('info',15):'')
+ label.title=label.ariaLabel=listening?'Turn off microphone':label.disabled?text:'Playback motion and audio sync'
+}
+function syncOptions(){
+ if(mic.status!=='off'){mic.stop();return}
+ const supported=navigator.mediaDevices?.getUserMedia&&window.AudioContext&&
+  (document.permissionsPolicy||document.featurePolicy)?.allowsFeature?.('microphone')!==false
+ const canStart=playing&&speed.value!=='Still'
+ modal('Visualizer sync','<p>YouTube gives YouBlood playback timing. The animation follows play, pause and seek. For a direct response to bass and treble, choose an audio file from your device.</p>'+
+ (supported?'<p><b>Playing through speakers?</b> Mic sync uses your microphone to detect sound around you, including voices. Analysis stays on this device. Nothing is saved or sent. It stops when you pause, switch apps or close the visualizer. Tap “Mic on” to stop it anytime.</p>'+
+ (canStart?'<button class="primary" id="syncStart">Turn on mic sync</button>':'<p>Start playback and choose Full motion or Calm to enable mic sync.</p>'):''))
+ const start=$('#syncStart')
+ if(start)start.onclick=async()=>{
+  panel.close()
+  if(!visual||local||!playing||document.hidden||speed.value==='Still')return
+  if(await mic.start()===false)toast('Microphone unavailable. Playback motion is still on.')
+ }
+}
 function setVisual(on){
+ if(!on||local)mic.stop()
  visual=on;document.body.classList.toggle('showVisual',on)
  $('#artwork').hidden=$('#visualOptions').hidden=!on
- $('#visualLabel').textContent=local?'Audio reactive':'Playback motion'
- motion.set(on,()=>({local,time:position,playing}))
+ updateVisualLabel()
+ motion.set(on,()=>({local,time:position,playing:playing||view==='visualizer'}))
  toggleButtons()
 }
 function exitFocus(){
@@ -389,8 +457,10 @@ function exitFocus(){
 }
 function full(){
  if(document.body.classList.contains('focus')){exitFocus();return}
- if(!loaded)start(active,0,false);else if(view!=='now')goNow()
- if(!loaded)return
+ if(view!=='visualizer'){
+  if(!loaded)start(active,0,false);else if(view!=='now')goNow()
+  if(!loaded)return
+ }
  document.body.classList.add('focus');toggleButtons()
  document.documentElement.requestFullscreen?.().catch(()=>{})
 }
@@ -428,12 +498,17 @@ function action(key,p=active,i=0,el){
   case 'files':$('#files').click();break
   case 'file':openLocal(i);break
   case 'full':full();break
-  case 'visual':if(!loaded){start(active,0,false);if(!loaded)break}else if(view!=='now'){goNow();setVisual(true);break}setVisual(!visual);break
-  case 'style':motion.next();break
+  case 'visual':
+   if(!loaded){location.hash=view==='visualizer'?'home':'visualizer';break}
+   visuals.visible=view!=='now'||!visual;persistVisuals()
+   if(view!=='now')goNow()
+   else setVisual(visuals.visible)
+   break
+  case 'sync':syncOptions();break
   case 'close':panel.close();break
   case 'search':search.focus();break
   case 'help':modal('Shortcuts',Object.entries(shortcuts).map(([key,command])=>'<div class="heading"><span>'+({play:'Play or pause',prev:'Previous',now:'Now playing',full:'Full screen',visual:'Visualizer',help:'Shortcuts'}[command]||command[0].toUpperCase()+command.slice(1))+'</span><kbd>'+(key===' '?'Space':key)+'</kbd></div>').join(''));break
-  case 'about':modal('YouBlood','<p>An independent player based on <a href="https://github.com/awesamarth/bloodify" target="_blank" rel="noopener">Bloodify</a> by Awesamarth. <a href="https://github.com/benclawbot/YouBlood" target="_blank" rel="noopener">View source</a></p><p>Your playlists, favorites and recent history are stored in this browser. Local audio stays on this device. YouTube handles playback and receives requests when you open a playlist. YouTube visuals follow time, without accessing the video’s audio.</p><p>By using the player you agree to the <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube Terms</a>. See the <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Privacy Policy</a>.</p><p><a href="LICENSE.txt" target="_blank">MIT license</a> · <a href="fonts/Geist-OFL.txt" target="_blank">Geist</a> · <a href="fonts/InstrumentSerif-OFL.txt" target="_blank">Instrument Serif</a></p>');break
+  case 'about':modal('YouBlood','<p>An independent player based on <a href="https://github.com/awesamarth/bloodify" target="_blank" rel="noopener">Bloodify</a> by Awesamarth. <a href="https://github.com/benclawbot/YouBlood" target="_blank" rel="noopener">View source</a></p><p>Your playlists, favorites and recent history are stored in this browser. Local audio stays on this device. YouTube handles playback and receives requests when you open a playlist. YouTube visuals follow playback timing. If you choose mic sync, nearby sound is analyzed only on this device.</p><p>By using the player you agree to the <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube Terms</a>. See the <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Privacy Policy</a>.</p><p><a href="LICENSE.txt" target="_blank">MIT license</a> · <a href="fonts/Geist-OFL.txt" target="_blank">Geist</a> · <a href="fonts/InstrumentSerif-OFL.txt" target="_blank">Instrument Serif</a></p>');break
  }
 }
 document.addEventListener('click',e=>{
@@ -446,8 +521,8 @@ document.addEventListener('click',e=>{
 })
 document.onkeydown=e=>{
  if(panel.open||e.ctrlKey||e.metaKey||e.altKey)return
- if(e.key==='Escape'){if(document.body.classList.contains('focus'))exitFocus();else if(document.body.classList.contains('open'))document.body.classList.remove('open');else if(view==='now')location.hash='home';else{search.blur();route()}return}
- if(e.target.matches('input,textarea')||e.key===' '&&e.target.matches('button,a'))return
+ if(e.key==='Escape'){if(document.body.classList.contains('focus'))exitFocus();else if(document.body.classList.contains('open'))document.body.classList.remove('open');else if(view==='now'||view==='visualizer')location.hash='home';else{search.blur();route()}return}
+ if(e.target.matches('input,textarea,select')||e.key===' '&&e.target.matches('button,a'))return
  if(shortcuts[e.key]){e.preventDefault();action(shortcuts[e.key])}
 }
 const installGuide=setupInstall({modal,panel,toast})

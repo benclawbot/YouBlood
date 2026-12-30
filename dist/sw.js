@@ -1,10 +1,10 @@
 // Bump the release when changing the app shell. Activate without
 // reloading the page or interrupting an open player.
 const prefix = 'youblood-shell-'
-const release = prefix + 'v3'
+const release = prefix + 'v4'
 const files = [
   '/', '/app.css', '/app.mjs', '/core.mjs', '/icons.mjs',
-  '/youtube.mjs', '/visual.mjs', '/install.mjs', '/mark.svg',
+  '/youtube.mjs', '/visual.mjs', '/liquid.mjs', '/install.mjs', '/mark.svg',
   '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png',
   '/icons/maskable-512.png', '/icons/apple-touch-icon.png',
   '/fonts/geist-regular.ttf', '/fonts/geist-bold.ttf', '/fonts/serif-title.ttf',
@@ -58,7 +58,8 @@ self.addEventListener('fetch', event => {
     event.respondWith(openPage(req))
     return
   }
-  if (url.pathname === '/' || !shell.has(url.pathname) || url.search) return
+  if (url.pathname === '/' || !shell.has(url.pathname)) return
+  if (url.search && url.search !== '?v=4') return
   event.respondWith((async () => {
     const cached = await caches.match(url.pathname, {cacheName:release}).catch(() => undefined)
     return cached || fetch(req)

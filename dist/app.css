@@ -110,8 +110,49 @@ iframe{border-radius:0}
 #tracks .index{width:21px;text-align:center;font-size:.81rem;flex-shrink:0;opacity:.75}
 #tracks .clip{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 #tracks .now{color:var(--hot);background:#ff294411}
-#visualOptions{display:flex;gap:14px;align-items:center;color:var(--soft);font-size:.88rem;padding:9px 0}
-#visualOptions button{color:white;text-decoration:underline}
+#visualOptions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 0 2px;font-size:.86rem}
+#visualOptions label{position:relative;display:flex;align-items:center;background:#212126;border-radius:10px;box-shadow:inset 0 0 0 1px #ffffff12}
+#visualOptions label:after{content:"";position:absolute;right:13px;border:solid #e2dce2;border-width:0 1.6px 1.6px 0;width:6px;height:6px;transform:translateY(-2px) rotate(45deg);pointer-events:none}
+#visualOptions img{position:absolute;left:12px;pointer-events:none}
+#visualOptions select{appearance:none;cursor:pointer;font:inherit;background:transparent;border:none;color:#fff;padding:0 30px 0 12px;height:42px;border-radius:inherit}
+#visualOptions select:focus-visible{outline:2px solid #ff778c}
+#visualOptions select option{background:#222;color:white}
+#visualOptions .effect select{padding-left:36px;font-weight:600}
+#visualLabel{margin-left:auto;color:#cac8d3;gap:6px;min-height:40px;font-size:.86rem}
+#visualLabel.live{color:#ff6277;font-weight:600}
+#visualLabel.live:before{content:'';background:#ff2944;border-radius:50%;width:7px;height:7px}
+#visualLabel:disabled{opacity:1}
+.preview #upnext,.preview #trackInfo{display:none}
+.preview #theater{display:block}
+.preview:not(.focus) canvas{height:clamp(300px,59dvh,900px)}
+.preview .stageHead .buttons{display:flex}
+@media(max-width:375px){body .stageHead .buttons{gap:3px}}
+@media(max-width:480px){
+ #visualOptions{gap:6px;font-size:.79rem}
+ #visualOptions select{padding:0 24px 0 9px}
+ #visualOptions label:after{right:10px}
+ #visualOptions img{left:9px}
+ #visualOptions .effect select{padding-left:29px}
+ #visualLabel{font-size:.78rem;gap:4px}
+}
+@media(max-width:365px){
+ #visualOptions{gap:4px}
+ #visualOptions .effect img{display:none}
+ #visualOptions .effect select{padding-left:9px}
+ #visualLabel{font-size:.75rem}
+ #visualLabel:disabled{font-size:.71rem}
+ body #stage .stageHead .buttons{gap:1px}
+ body #stage .stageHead .buttons .ib{width:33px;height:40px}
+}
+@media(max-width:339px){
+ #visualOptions select,#visualOptions .effect select{padding:0 18px 0 6px;font-size:.75rem}
+ #visualOptions label:after{right:7px;width:5px;height:5px}
+ #visualLabel{gap:2px}
+}
+@media(min-width:651px){
+ body.showVisual:not(.focus) #media:has(iframe) iframe{max-height:max(200px,30dvh)}
+ body.showVisual:not(.focus) #media:has(iframe) canvas{max-height:max(215px,34dvh)}
+}
 .showVisual #artwork{margin-top:10px}.focus #rail,.focus header,.focus #upnext{display:none}
 .focus #shell{grid-template-columns:minmax(0,1fr)}.focus #stage{padding:15px 3vw}.focus #theater{display:block}.focus #media{display:grid;gap:15px}
 .focus iframe{max-height:calc(100dvh - var(--bar) - 220px)}

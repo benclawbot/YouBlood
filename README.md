@@ -24,7 +24,15 @@ The installed app opens in its own window. After a successful first online load,
 
 Search filters the local library and featured collections. You can rename and remove saved lists, mark favorites and return to recently played playlists. Changes stay in the current browser profile and never edit your YouTube account. Videos, ads, availability and queue length are controlled by YouTube. Use **Open on YouTube** when embedding is disabled. Private playlists, Watch Later, offline video, account sync and downloads are unsupported.
 
-**Local files** accepts browser-supported audio. These files stay in the tab and must be selected again after reload. Three visuals use the playback clock for YouTube, or Web Audio analysis for local files. The embedded video stays visible. Press **?** for shortcuts, **V** for visuals or **F** for full screen.
+**Local files** accepts browser-supported audio. These files stay in the tab and must be selected again after reload. Press **?** for shortcuts, **V** for visuals or **F** for full screen.
+
+## Visualizer
+
+[Preview the animated effects](https://youblood.benclawbot.chatgpt.site/#visualizer) without starting playback. In Now playing, use the waveform button to show or hide the visualizer. Choose **Blood Drops**, **Melt**, **Minimal**, **Spectrum** or **Orbit** below the canvas. YouBlood remembers visibility, effect and speed. Reduced motion defaults to **Calm**. Select **Still** to freeze the picture.
+
+- **YouTube** keeps the video visible. The animation uses playback state and time. It keeps moving through delayed timestamp updates. Default pulses are generated visually and do not measure the beat of a YouTube track.
+- **Speaker sync** is optional in supported browsers. During playback, select **Playback → Turn on mic sync**. The microphone hears nearby sounds, including voices. Frequency analysis stays in memory on your device. Nothing is recorded to disk or uploaded. Tap **Mic on** to stop. Pausing, hiding the app or leaving the visualizer turns it off.
+- **Local files** use Web Audio frequency data from the playing file without a microphone.
 
 ## Run and test
 
@@ -55,7 +63,7 @@ This builds an ad hoc signed Cocoa and WKWebView container. It opens the hosted 
 
 ## What changed
 
-YouBlood replaces the default Spotify build path with a YouTube playlist player. The shared UI in [dist](dist/) adapts Bloodify’s library, keyboard controls and queue for browsers. Its Canvas visualizer adapts the Minimal line sphere. The app uses Bloodify’s Geist and Instrument Serif builds and several original covers. The new editorial pictures are illustrations for collections, independent of the videos.
+YouBlood replaces the default Spotify build path with a YouTube playlist player. The shared UI in [dist](dist/) adapts Bloodify’s library, keyboard controls and queue for browsers. Its Canvas visualizer adapts the Minimal line sphere and the swirling color of Melt. Blood Drops is an original liquid renderer using smoothly joined height fields and a precomputed reflection map. The app uses Bloodify’s Geist and Instrument Serif builds and several original covers. The new editorial pictures are illustrations for collections, independent of the videos.
 
 Upstream sources remain for reference and merging. The old Blood player, librespot, Soloist and decoder are excluded from both YouBlood targets. Historical instructions are in [the upstream README](https://github.com/awesamarth/bloodify/tree/cbca4f549961171485ee5fec2ccff5d5eca50275). The separate legacy build script targets Bloodify only.
 

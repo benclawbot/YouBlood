@@ -16,7 +16,7 @@
 <title>YouBlood</title>
 <link rel="icon" href="mark.svg">
 <link rel="preload" as="font" type="font/ttf" href="fonts/serif-title.ttf" crossorigin>
-<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="app.css?v=4">
 </head>
 <body>
 <div id="shell">
@@ -41,9 +41,13 @@
   <section id="stage" hidden aria-label="Now playing">
    <div class="stageHead"><div><p class="eyebrow" id="source"></p><h1 id="nowTitle"></h1></div><div class="buttons" id="stageActions"></div></div>
    <div id="theater">
-    <div id="media"><div id="embed"></div><canvas id="artwork" hidden></canvas>
+    <div id="media"><div id="embed"></div><canvas id="artwork" role="img" aria-label="Visualizer" hidden></canvas>
      <div id="status" role="status" hidden></div>
-     <div id="visualOptions" hidden><button data-action="style">Switch visual</button><span id="visualLabel"></span></div>
+     <div id="visualOptions" hidden>
+      <label class="effect"><img width="16" height="20" src="mark.svg" alt=""><select aria-label="Visual effect" id="effect"></select></label>
+      <label><select aria-label="Animation speed" id="motion"></select></label>
+      <button data-action="sync" id="visualLabel" aria-label="Visualizer sound source"></button>
+     </div>
      <div id="trackInfo"></div>
     </div>
     <section id="upnext"><h2>Queue <span id="count"></span></h2><div id="tracks"></div></section>
@@ -77,6 +81,6 @@
 <input type="file" id="files" accept="audio/*" multiple hidden>
 <audio id="audio" preload="metadata"></audio>
 <div id="toast" role="status" hidden></div>
-<script type="module" src="app.mjs"></script>
+<script type="module" src="app.mjs?v=4"></script>
 </body>
 </html>

@@ -114,6 +114,7 @@ test('every UI dependency is available without a server, including launch URLs',
   if(file==='sw.js'||file==='index.html'||!file.match(/\.(html|css|mjs|svg|webmanifest|jpg|webp|png|ttf)$/))continue
   assert.equal(await h.serve('/'+file),'/'+file)
  }
+ for(const path of ['/app.mjs','/visual.mjs','/app.css'])assert.equal(await h.serve(path+'?v=4'),path)
  assert.deepEqual(h.network,[])
  for(const url of ['/', '/index.html', '/?install=1','/?list=PL1234567890',...manifest.shortcuts.map(s=>s.url)]){
   const page=await h.serve(url,{mode:'navigate'})
