@@ -1,6 +1,7 @@
 import {catalog,validId,parsePlaylist,makeList,shareUrl,update,time,videoId} from './core.mjs'
 import {icon} from './icons.mjs'
 import {Player,metadata} from './youtube.mjs'
+import {setupInstall} from './install.mjs'
 import {visualizer} from './visual.mjs'
 
 const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)]
@@ -86,7 +87,10 @@ function render(){
 function route(){
  let next=location.hash.slice(1)
  if(!views.some(v=>v[0]===next)&&next!=='now')next='home'
- if(next==='now'&&!loaded) {start(active,0,false);return}
+ if(next==='now'&&!loaded) {
+  if(navigator.onLine===false) next='library'
+  else {start(active,0,false);return}
+ }
  view=next
  document.body.classList.remove('open')
  if(view!=='now'){exitFocus();setVisual(false)}
@@ -99,7 +103,7 @@ function goNow(){if(location.hash!=='#now')location.hash='now';route()}
 window.addEventListener('hashchange',route)
 window.addEventListener('resize',()=>{for(const list of all('.cards'))list.onscroll?.()})
 const looksLikeLink=val=>/youtube(?:-nocookie)?\.com|youtu\.be|[?&]list=|^(?:PL|UU|OLAK5uy|RD|EC)[\w-]{8,}$/i.test(val)
-function narrow(){search.placeholder=matchMedia('(max-width:650px)').matches?'Search or paste link':'Search or paste a YouTube playlist link'}
+function narrow(){search.placeholder=matchMedia('(max-width:345px)').matches?'Search or paste':matchMedia('(max-width:650px)').matches?'Search or paste link':'Search or paste a YouTube playlist link'}
 narrow();window.addEventListener('resize',narrow)
 search.oninput=()=>{
  if(!search.value.trim()){route();return}
@@ -133,7 +137,7 @@ function importDialog(raw='',edit=null){
    panel.close();save()
    if(edit){render();return}
    start(p,index,false);toast('Saved to your library')
-   if(!name&&!before)metadata(shareUrl(id)).then(info=>{
+   if(!name&&!before&&navigator.onLine!==false)metadata(shareUrl(id)).then(info=>{
     if(info?.title&&library.find(x=>x.id===id)===p){
      const updated=makeList(id,info.title)
      library=library.map(x=>x.id===id?updated:x)
@@ -205,6 +209,12 @@ function reset(){
  report();progress();queue()
 }
 function start(p,index=0,play=true){
+ if(navigator.onLine===false){
+  document.body.classList.remove('open')
+  if(!play && saved(p.id))location.hash='library'
+  toast('Connect to the internet to play YouTube playlists.')
+  return
+ }
  reset();local=false;active=p;save();setState(false);goNow()
  $('#stage').hidden=false
  $('#tracks').innerHTML='<p class="small">Waiting for YouTube…</p>'
@@ -380,6 +390,7 @@ function exitFocus(){
 function full(){
  if(document.body.classList.contains('focus')){exitFocus();return}
  if(!loaded)start(active,0,false);else if(view!=='now')goNow()
+ if(!loaded)return
  document.body.classList.add('focus');toggleButtons()
  document.documentElement.requestFullscreen?.().catch(()=>{})
 }
@@ -417,7 +428,7 @@ function action(key,p=active,i=0,el){
   case 'files':$('#files').click();break
   case 'file':openLocal(i);break
   case 'full':full();break
-  case 'visual':if(!loaded)start(active,0,false);else if(view!=='now'){goNow();setVisual(true);break}setVisual(!visual);break
+  case 'visual':if(!loaded){start(active,0,false);if(!loaded)break}else if(view!=='now'){goNow();setVisual(true);break}setVisual(!visual);break
   case 'style':motion.next();break
   case 'close':panel.close();break
   case 'search':search.focus();break
@@ -439,6 +450,12 @@ document.onkeydown=e=>{
  if(e.target.matches('input,textarea')||e.key===' '&&e.target.matches('button,a'))return
  if(shortcuts[e.key]){e.preventDefault();action(shortcuts[e.key])}
 }
+const installGuide=setupInstall({modal,panel,toast})
 setInterval(sync,650)
 song();applyVolume();route()
-if(location.search){const value=new URLSearchParams(location.search).get('list');if(validId(value))importDialog(shareUrl(value))}
+const launch=new URLSearchParams(location.search)
+if(launch.has('install')||launch.has('import')){
+ history.replaceState(null,'',location.pathname+location.hash)
+ if(launch.get('install')==='1')installGuide()
+ else if(launch.get('import')==='1')importDialog()
+}else if(validId(launch.get('list')))importDialog(shareUrl(launch.get('list')))

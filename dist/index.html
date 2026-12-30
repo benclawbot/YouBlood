@@ -3,7 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0c0c0e">
+<meta name="theme-color" content="#101012">
+<meta name="application-name" content="YouBlood">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="YouBlood">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="description" content="YouBlood plays your YouTube playlists in a personal library with a queue, favorites and full-screen visuals.">
 <title>YouBlood</title>
@@ -17,7 +24,7 @@
  <a class="brand" href="#home"><img src="mark.svg" alt="">YouBlood</a>
  <nav id="nav" aria-label="Main"></nav>
  <div id="shelf"></div>
- <div class="railend"><button data-action="help" data-symbol="keyboard">Shortcuts</button><button data-action="about" data-symbol="info">About YouBlood</button></div>
+ <div class="railend"><button hidden data-install data-symbol="install">Install YouBlood</button><button data-action="help" data-symbol="keyboard">Shortcuts</button><button data-action="about" data-symbol="info">About YouBlood</button></div>
 </aside>
 <button id="shade" aria-label="Close menu" data-action="menu"></button>
 <main>
@@ -26,8 +33,10 @@
   <form id="find" role="search">
    <span data-symbol="search"></span><input id="search" aria-label="Search or paste a YouTube playlist link" placeholder="Search or paste a YouTube playlist link" type="search" autocomplete="off" spellcheck="false"><kbd>/</kbd>
   </form>
+  <button hidden data-install data-symbol="install" class="ib" aria-label="Install YouBlood"></button>
   <button class="primary" data-action="import" data-symbol="plus" id="add">Import<span class="wide"> playlist</span></button>
  </header>
+ <div id="offline" role="status" hidden>Offline · YouTube needs a connection. <a href="#local">Play local files</a></div>
  <div id="scroll">
   <section id="stage" hidden aria-label="Now playing">
    <div class="stageHead"><div><p class="eyebrow" id="source"></p><h1 id="nowTitle"></h1></div><div class="buttons" id="stageActions"></div></div>

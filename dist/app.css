@@ -192,3 +192,32 @@ header{min-height:76px;padding:14px var(--g);gap:14px}.hero h1{font-size:8vw}
 @media(max-width:650px){#hamburger{width:37px;background-position:left center;background-size:24px}
 #hamburger:after{content:'';margin-left:26px;width:5px;height:5px;border-right:1.5px solid #aaa;border-bottom:1.5px solid #aaa;transform:rotate(45deg)}}
 @media(min-width:921px){.mini #stage{padding:7px}.mini #rail{padding-bottom:216px}}
+
+/* Keep player controls clear of system bars in standalone windows. */
+#shell{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+#rail .railend [data-install]{color:var(--hot);font-weight:600}
+header [data-install]{display:none}
+#offline{font-size:.9rem;line-height:1.55;color:#f1e2e6;padding:8px var(--g);background:#36121b}
+#offline a{color:#fff;text-decoration:underline}
+#installCard .appPreview{display:flex;align-items:center;gap:15px;margin:12px 0 20px}
+#installCard .appPreview b{display:block;font-size:1.2rem;letter-spacing:-.04em}
+#installCard .appPreview span{font-size:.9rem;color:var(--soft)}
+#installCard #manual{background:#101012;color:#dddde4;border-radius:12px;padding:14px 16px;margin:18px 0 0}
+#installCard #manual b{color:white}
+#installCard #cacheState{font-size:.84rem;color:var(--soft);text-align:center;margin:16px 0 0}
+@media(max-width:920px){
+ #rail{padding-top:env(safe-area-inset-top);padding-left:calc(16px + env(safe-area-inset-left));padding-bottom:env(safe-area-inset-bottom)}
+ header [data-install]{display:inline-flex;border-radius:50%;background:#ffffff09;color:white;min-width:40px;min-height:40px;margin-left:auto}
+}
+@media(max-width:420px){
+ header{gap:6px;padding-left:10px;padding-right:10px}
+ header [data-install]{width:36px;min-width:36px}
+ #add{padding:0 10px}
+ #find{padding:0 10px}
+ #find span{display:none}
+}
+@media(max-width:359px){
+ #add svg{display:none}
+ header [data-install]{min-width:32px;width:32px}
+}
+@media(display-mode:standalone){[data-install]{display:none!important}}

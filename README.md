@@ -6,6 +6,16 @@
 
 Play public or unlisted YouTube playlists from your browser or a macOS WebKit window. No Spotify credentials, API key or app account required.
 
+## Install YouBlood
+
+[Open the installation screen](https://youblood.benclawbot.chatgpt.site/?install=1) directly in your browser. Choose **Install YouBlood** if offered.
+
+- **Android** — Open in Chrome. In the ⋮ menu, choose **Install and create shortcut** or **Add to Home screen**, then **Install**.
+- **iPhone and iPad** — Open in Safari. Tap **Share**, **Add to Home Screen**, then **Add**. Enable **Open as Web App** if shown.
+- **Desktop** — Use the install icon in Chrome or Edge, or **File → Add to Dock** in Safari on a Mac.
+
+The installed app opens in its own window. After a successful first online load, the service worker keeps the interface, icons, fonts and editorial art available offline. You can browse saved playlists and choose audio files from this device. YouTube playback and title lookups require a connection. YouBlood never caches YouTube streams or copies local audio files into its offline cache.
+
 ## Play a list
 
 1. Copy a playlist link in YouTube or YouTube Music. A watch link with `list=` also works.
@@ -27,6 +37,10 @@ node --test tests/*.test.mjs
 ```
 
 The browser app uses the [YouTube IFrame API](https://developers.google.com/youtube/iframe_api_reference) and looks up visible titles with YouTube oEmbed. A blocked title lookup falls back to numbered entries. No audio is extracted. YouTube receives player and metadata requests when you open a list. See the [YouTube terms](https://www.youtube.com/t/terms) and [Google privacy policy](https://policies.google.com/privacy).
+
+## Updating the PWA
+
+Keep the manifest, service worker and app together at the root of the HTTPS origin. Update the asset list in `dist/sw.js` when adding files and bump its release string whenever the cached UI changes. The worker activates without forcing a page refresh. Reopen the player to load the updated interface. The tests check the manifest, PNG dimensions, browser prompt lifecycle and offline fetch behavior.
 
 ## macOS
 
